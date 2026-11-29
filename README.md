@@ -1,4 +1,30 @@
 # MEG-Classifier
+
+Decoding which image a person saw or imagined from MEG recordings (Kaggle IMAGINE-decoding challenge). Python, MNE, scikit-learn.
+
+**Competition:** https://www.kaggle.com/competitions/the-imagine-decoding-challenge
+
+## Summary
+| Setup | Test accuracy | Test F1 |
+|---|---|---|
+| Pooled across subjects | 0.166 | 0.166 |
+| Per-subject (average) | 0.162 | 0.151 |
+
+Chance is about 0.10. Both setups beat chance, but only modestly, so this is a baseline.
+
+**Pipeline:** load with MNE → notch (60 Hz) and 1–40 Hz band-pass → baseline correction → crop to 0–1 s after onset → time-domain and short-time-Fourier band-power features → scaling + PCA (75% variance) → SVC with stratified k-fold.
+
+## Roadmap (next version)
+This repo is a first pass built for a course project. I plan to revisit it with current MEG/EEG decoding methods and compare each against this baseline using the same splits, including leave-one-subject-out:
+- [ ] Riemannian-geometry features (covariance matrices with tangent-space projection) feeding a linear classifier
+- [ ] Compact convolutional networks for M/EEG (e.g. EEGNet-style models)
+- [ ] Use the full imagine window (up to 5 s) instead of cropping to 1 s
+- [ ] Review recent literature on image decoding from MEG (including contrastive / pretrained-embedding approaches) and apply what is feasible with this dataset size
+- [ ] Report confidence intervals across folds and subjects
+
+---
+The original write-up follows below.
+
 This is an open source classifier model I created using MEG data from the IMAGINE-decoding challenge competition on Kaggle. The main goal is to build a machine learning classifier model that predicts the image a subject is thinking about from MEG data. Link: https://www.kaggle.com/competitions/the-imagine-decoding-challenge.
 
 For my final project, I set out to determine if it was possible to train a decoder to classify images that people imagined using Magnetoencephalography, or MEG, data from both when participants were shown the images, called the localizer trials, and when they were told to close their eyes and imagine the image, called the imagine trials. This problem interested me because of its applications in Brain-computer interfaces, and I have also done some machine learning projects as part of clubs before, but have never used MEG or brain scan data before. 
